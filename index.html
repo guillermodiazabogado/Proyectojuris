@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>JurisPredictor NQN – Análisis de demandas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="JurisPredictor NQN: analiza demandas laborales en Neuquén, estima escenarios y genera borradores de contestación en base a la jurisprudencia del juzgado."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --bg-softer: #111728;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --accent-strong: #1d4ed8;
+      --border-subtle: #1f2937;
+      --text-main: #f9fafb;
+      --text-soft: #9ca3af;
+      --text-softer: #6b7280;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --radius-lg: 18px;
+      --radius-full: 999px;
+      --transition-fast: 150ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 42%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 0 16px 48px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(
+        to bottom,
+        rgba(2, 6, 23, 0.92),
+        rgba(2, 6, 23, 0.6),
+        transparent
+      );
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 0, #60a5fa, #1d4ed8 40%, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.6);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .logo-text-main {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-size: 17px;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+
+    .nav-link {
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.65);
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.7fr);
+      gap: 40px;
+      align-items: center;
+      padding: 18px 0 28px;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        gap: 16px;
+      }
+      nav {
+        display: none;
+      }
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-left-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.7);
+      color: var(--text-soft);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-left-eyebrow-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.16);
+      color: #bfdbfe;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.12;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(to right, #93c5fd, #60a5fa, #e5e7eb);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 520px;
+      margin-bottom: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-softer);
+    }
+
+    .hero-badge strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.65);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      box-shadow: 0 16px 40px rgba(37, 99, 235, 0.85);
+    }
+
+    .btn-ghost {
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 9px 14px;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .hero-footnote {
+      font-size: 11px;
+      color: var(--text-softer);
+    }
+
+    .hero-right-card {
+      background: radial-gradient(circle at top left, #1d283a, #020617);
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right-glow {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 0, rgba(59, 130, 246, 0.23) 0, transparent 48%),
+        radial-gradient(circle at 90% 100%, rgba(147, 197, 253, 0.22) 0, transparent 52%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .hero-right-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hero-right-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero-right-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      color: var(--text-soft);
+    }
+
+    .hero-right-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 8px 9px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .metric-label {
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .metric-tag {
+      margin-top: 3px;
+      font-size: 10px;
+      color: var(--text-softer);
+    }
+
+    .hero-right-divider {
+      height: 1px;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(55, 65, 81, 0.9),
+        transparent
+      );
+      margin: 8px 0 10px;
+    }
+
+    .hero-right-footer {
+      font-size: 11px;
+      color: var(--text-softer);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hero-right-badge-mini {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(22, 163, 74, 0.6);
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    /* App section */
+
+    .app-section {
+      margin-top: 22px;
+      border-radius: 24px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: linear-gradient(
+        145deg,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.98)
+      );
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .app-header-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .app-header-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .app-header-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-header-chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+      color: var(--text-softer);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .app-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.92);
+      padding: 16px 14px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--text-softer);
+    }
+
+    .pill-soft {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-soft);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .field-label span {
+      font-size: 11px;
+      color: var(--text-softer);
+      font-weight: 400;
+    }
+
+    .input,
+    select,
+    textarea {
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(37, 99, 235, 0.85);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      max-height: 260px;
+      font-family: inherit;
+      line-height: 1.45;
+    }
+
+    .upload-dropzone {
+      border-radius: 14px;
+      border: 1px dashed rgba(75, 85, 99, 0.9);
+      padding: 10px 11px;
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast),
+        transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .upload-dropzone:hover {
+      border-color: rgba(37, 99, 235, 0.9);
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+    }
+
+    .upload-top-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .upload-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.17);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .upload-main-text {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .upload-sub-text {
+      font-size: 11px;
+      color: var(--text-softer);
+    }
+
+    .upload-file-name {
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .radio-pill input {
+      display: none;
+    }
+
+    .radio-pill label {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .radio-pill input:checked + label {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: rgba(37, 99, 235, 0.9);
+      color: #bfdbfe;
+      transform: translateY(-1px);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .form-helper {
+      font-size: 11px;
+      color: var(--text-softer);
+    }
+
+    .btn-analyze {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.6);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .btn-analyze:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.8);
+    }
+
+    .btn-analyze:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(191, 219, 254, 0.3);
+      border-top-color: #bfdbfe;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Right-hand panels */
+
+    .tabs-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-softer);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .tab-pill.active {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: rgba(37, 99, 235, 0.9);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .results-panel {
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 10px 11px;
+      font-size: 12px;
+      max-height: 380px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(55, 65, 81, 0.9) transparent;
+    }
+
+    .results-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .results-panel::-webkit-scrollbar-thumb {
+      background: rgba(55, 65, 81, 0.9);
+      border-radius: 999px;
+    }
+
+    .results-placeholder {
+      color: var(--text-softer);
+      font-size: 12px;
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .risk-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .risk-card {
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 8px 9px;
+      font-size: 11px;
+    }
+
+    .risk-card h4 {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .risk-stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .risk-label {
+      color: var(--text-soft);
+    }
+
+    .risk-value {
+      font-weight: 500;
+    }
+
+    .risk-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-softer);
+      margin-top: 4px;
+    }
+
+    .juris-list {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .juris-item {
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 7px 8px;
+      font-size: 11px;
+    }
+
+    .juris-title {
+      font-weight: 500;
+      margin-bottom: 2px;
+      color: #e5e7eb;
+    }
+
+    .juris-meta {
+      font-size: 10px;
+      color: var(--text-softer);
+      margin-bottom: 3px;
+    }
+
+    .juris-snippet {
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .draft-text {
+      white-space: pre-wrap;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #e5e7eb;
+    }
+
+    .draft-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      gap: 8px;
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 4px 9px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-small:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: rgba(148, 163, 184, 0.95);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .chart-container {
+      margin-top: 6px;
+      height: 180px;
+    }
+
+    @media (max-width: 640px) {
+      .chart-container {
+        height: 200px;
+      }
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--text-softer);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .footer-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 10px;
+      color: var(--text-softer);
+    }
+
+    /* Overlay de selección de modo */
+
+    .mode-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.97), #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .mode-card-container {
+      max-width: 720px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .mode-title {
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .mode-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      text-align: center;
+      max-width: 520px;
+    }
+
+    .mode-cards-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .mode-cards-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .mode-card {
+      border-radius: 20px;
+      padding: 16px 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.7);
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(37, 99, 235, 0.9);
+      box-shadow: 0 26px 60px rgba(37,99,235,0.6);
+      background: rgba(15,23,42,1);
+    }
+
+    .mode-card h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .mode-card p {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .mode-card ul {
+      font-size: 11px;
+      color: var(--text-softer);
+      margin-left: 16px;
+      margin-bottom: 10px;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 10px;
+      color: var(--text-softer);
+    }
+
+    .mode-cta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #bfdbfe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-change-link {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .mode-change-link button {
+      background: none;
+      border: none;
+      color: #bfdbfe;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 11px;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Overlay de selección de modo -->
+    <div id="mode-overlay" class="mode-overlay">
+      <div class="mode-card-container">
+        <div class="mode-title">Elegí cómo querés trabajar esta demanda</div>
+        <div class="mode-sub">
+          Podés explorar primero sin fijar juzgado para ver cómo se comporta el fuero en general,
+          o entrar directo al análisis profundo con un juzgado específico ya definido.
+        </div>
+        <div class="mode-cards-row">
+          <div class="mode-card" onclick="chooseMode('sin')">
+            <h3>Sin juzgado definido</h3>
+            <p>
+              Modo exploración. Subís la demanda y el sistema estima escenarios
+              agregados por fuero, comparando el comportamiento entre juzgados.
+            </p>
+            <ul>
+              <li>Analiza todos los juzgados del fuero elegido.</li>
+              <li>Muestra mapa comparado de probabilidades.</li>
+              <li>Sirve para decidir dónde litigar antes de presentar.</li>
+            </ul>
+            <div class="mode-badge">Exploración previa · “dónde me conviene”</div>
+            <div class="mode-cta">Elegir este modo →</div>
+          </div>
+          <div class="mode-card" onclick="chooseMode('con')">
+            <h3>Con juzgado específico</h3>
+            <p>
+              Modo análisis profundo. Seleccionás el juzgado y la demo enfoca todo
+              el informe en la línea de ese tribunal en particular.
+            </p>
+            <ul>
+              <li>Trabaja sobre un juzgado concreto.</li>
+              <li>Escenarios y montos ajustados a su línea simulada.</li>
+              <li>Útil cuando ya tenés sorteo o radicación.</li>
+            </ul>
+            <div class="mode-badge">Análisis detallado por juzgado</div>
+            <div class="mode-cta">Elegir este modo →</div>
+          </div>
+        </div>
+        <div class="mode-change-link">
+          Podés cambiar de modo en cualquier momento volviendo a esta pantalla.
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="logo">
+        <div class="logo-mark">J</div>
+        <div>
+          <div class="logo-text-main">JurisPredictor NQN</div>
+          <div class="logo-text-sub">Analytics & IA para litigios reales</div>
+        </div>
+      </div>
+      <nav>
+        <div class="nav-link" onclick="scrollToSection('hero')">Inicio</div>
+        <div class="nav-link" onclick="scrollToSection('app')">Panel</div>
+        <div class="nav-link" onclick="scrollToSection('como-funciona')">
+          Cómo funciona
+        </div>
+        <button class="nav-cta" onclick="scrollToSection('app')">
+          Probar demo
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section id="hero" class="hero">
+        <div>
+          <div class="hero-left-eyebrow">
+            <span class="hero-left-eyebrow-pill">MVP Fuero Laboral – Neuquén</span>
+            <span>Subí una demanda y obtené un mapa de riesgo en minutos.</span>
+          </div>
+          <h1 class="hero-title">
+            Le&eacute; la mente de tu juzgado<br />
+            con <span>jurim&eacute;tria + IA</span>.
+          </h1>
+          <p class="hero-subtitle">
+            JurisPredictor NQN analiza la demanda, busca la jurisprudencia de tu
+            juzgado y te devuelve un informe de probabilidad de &eacute;xito m&aacute;s un
+            borrador de contestaci&oacute;n alineado a su propia l&iacute;nea de fallos.
+          </p>
+
+          <div class="hero-badges">
+            <div class="hero-badge">
+              <strong>⚖ Fuero inicial:</strong> Laboral – Provincia de Neuqu&eacute;n
+            </div>
+            <div class="hero-badge">
+              <strong>📁 Tipo de caso:</strong> Despido / registraci&oacute;n irregular
+            </div>
+            <div class="hero-badge">
+              <strong>🤖 IA:</strong> An&aacute;lisis de texto + estad&iacute;stica hist&oacute;rica
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <button class="btn-primary" onclick="scrollToSection('app')">
+              Probar panel demo
+              <span>↓</span>
+            </button>
+            <button class="btn-ghost" onclick="scrollToSection('como-funciona')">
+              Ver c&oacute;mo funciona
+            </button>
+          </div>
+          <p class="hero-footnote">
+            Pensado para litigantes reales: nada de humo, s&oacute;lo datos de tus
+            propios tribunales.
+          </p>
+        </div>
+
+        <aside class="hero-right-card" aria-hidden="true">
+          <div class="hero-right-glow"></div>
+          <div class="hero-right-inner">
+            <div class="hero-right-header">
+              <div>
+                <div class="hero-right-title">Ejemplo de lectura del juzgado</div>
+                <div class="panel-subtitle">
+                  Juzgado Laboral N&deg; 1 – Neuqu&eacute;n · Casos de despido
+                </div>
+              </div>
+              <div class="hero-right-chip">Demo jurim&eacute;trica</div>
+            </div>
+            <div class="hero-right-metrics">
+              <div class="metric-card">
+                <div class="metric-label">Casos similares</div>
+                <div class="metric-value">42</div>
+                <div class="metric-tag">&Uacute;ltimos 5 a&ntilde;os</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Tasa a favor trabajador</div>
+                <div class="metric-value">71%</div>
+                <div class="metric-tag">Despidos / indirectos</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Rango condena</div>
+                <div class="metric-value">$3.8M–6.9M</div>
+                <div class="metric-tag">Mediana: $5.2M</div>
+              </div>
+            </div>
+            <div class="hero-right-divider"></div>
+            <div class="hero-right-footer">
+              <span>
+                &ldquo;Este juzgado admite multa art. 80 LCT en el 78% de los casos
+                de registraci&oacute;n irregular con intimaci&oacute;n fehaciente.&rdquo;
+              </span>
+              <span class="hero-right-badge-mini">Insight accionable</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- App -->
+      <section id="app" class="app-section">
+        <div class="app-header">
+          <div>
+            <div class="app-header-title">Panel de an&aacute;lisis de demanda</div>
+            <div class="app-header-sub">
+              Sub&iacute; la demanda, eleg&iacute; el modo de trabajo (sin juzgado o con juzgado
+              definido) y obten&eacute; un informe de riesgo, gr&aacute;ficos visuales, mapa de
+              juzgados y borrador de contestaci&oacute;n listo para pulir.
+            </div>
+          </div>
+          <div class="app-header-chip-row">
+            <div class="app-header-chip">MVP demo · Datos simulados</div>
+            <div class="app-header-chip" id="mode-label">
+              Modo: elegí “Sin juzgado” o “Con juzgado” para empezar
+            </div>
+          </div>
+        </div>
+
+        <div class="app-layout">
+          <!-- LEFT: Form -->
+          <section class="panel">
+            <div class="panel-title-row">
+              <div>
+                <div class="panel-title">1. Cargar demanda y par&aacute;metros</div>
+                <div class="panel-subtitle">
+                  Us&aacute; un PDF/Word o peg&aacute; el texto. El comportamiento var&iacute;a seg&uacute;n el modo elegido.
+                </div>
+              </div>
+              <div class="pill-soft">Fuero laboral – Neuqu&eacute;n</div>
+            </div>
+
+            <form id="analysis-form" class="form-grid">
+              <div class="field">
+                <div class="field-label">
+                  Demanda (archivo o texto)
+                  <span>PDF, DOCX o texto plano</span>
+                </div>
+                <label class="upload-dropzone">
+                  <input
+                    id="file-input"
+                    type="file"
+                    accept=".pdf,.doc,.docx,.txt"
+                    style="display:none"
+                  />
+                  <div class="upload-top-row">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div class="upload-icon">⬆</div>
+                      <div>
+                        <div class="upload-main-text">
+                          Solt&aacute; el archivo ac&aacute; o hac&eacute; clic para elegir
+                        </div>
+                        <div class="upload-sub-text">
+                          Para esta demo, el contenido se usa s&oacute;lo del lado del
+                          navegador.
+                        </div>
+                      </div>
+                    </div>
+                    <div class="upload-file-name" id="file-name">
+                      Ning&uacute;n archivo seleccionado
+                    </div>
+                  </div>
+                  <div class="upload-sub-text">
+                    O peg&aacute; el texto manualmente:
+                  </div>
+                  <textarea
+                    id="demanda-text"
+                    placeholder="Peg&aacute; ac&aacute; el texto de la demanda si no quer&eacute;s subir archivo..."
+                  ></textarea>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  Fuero y juzgado
+                  <span id="fuero-helper">
+                    En modo “sin juzgado” se analiza el fuero en general; en modo “con juzgado”
+                    se habilita la selección específica.
+                  </span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="fuero-select" style="flex:1 1 130px;">
+                    <option value="laboral">Laboral</option>
+                    <option value="civil" disabled>Civil (pr&oacute;ximamente)</option>
+                  </select>
+                  <select id="juzgado-select" style="flex:1 1 170px;">
+                    <option value="ninguno">
+                      Ning&uacute;n juzgado espec&iacute;fico (analizar todos)
+                    </option>
+                    <option value="JL1">Juzgado Laboral N&deg; 1 – Neuqu&eacute;n</option>
+                    <option value="JL2">Juzgado Laboral N&deg; 2 – Neuqu&eacute;n</option>
+                    <option value="JL3">Juzgado Laboral N&deg; 3 – Neuqu&eacute;n</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  Rol de tu cliente
+                  <span>Orientamos la estrategia seg&uacute;n el rol</span>
+                </div>
+                <div class="radio-row">
+                  <div class="radio-pill">
+                    <input
+                      id="rol-actor"
+                      type="radio"
+                      name="rol"
+                      value="actor"
+                      checked
+                    />
+                    <label for="rol-actor">Actor / Trabajador</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input
+                      id="rol-demandado"
+                      type="radio"
+                      name="rol"
+                      value="demandado"
+                    />
+                    <label for="rol-demandado">Demandado / Empleador</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-footer">
+                <div class="form-helper">
+                  Esta demo genera un escenario y borrador simulados a modo
+                  ilustrativo. En producci&oacute;n, los datos provendr&iacute;an de la base
+                  real de fallos.
+                </div>
+                <button type="submit" id="analyze-btn" class="btn-analyze">
+                  <span id="analyze-btn-icon" class="spinner" style="display:none;"></span>
+                  <span id="analyze-btn-text">Analizar demanda</span>
+                </button>
+              </div>
+              <div class="mode-change-link" style="margin-top:4px;">
+                ¿Querés cambiar de modo? 
+                <button type="button" onclick="openModeOverlay()">Volver a elegir “Sin juzgado / Con juzgado”</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- RIGHT: Results -->
+          <section class="panel">
+            <div class="panel-title-row">
+              <div>
+                <div class="panel-title">2. Resultados &amp; borrador de escrito</div>
+                <div class="panel-subtitle">
+                  Explor&aacute; el informe de riesgo, los gr&aacute;ficos, la jurisprudencia
+                  aplicada, el mapa de juzgados y el borrador listo para pulir.
+                </div>
+              </div>
+              <div class="pill-soft" id="status-pill">
+                Esperando an&aacute;lisis...
+              </div>
+            </div>
+
+            <div class="tabs-row">
+              <button
+                class="tab-pill active"
+                data-tab="riesgo"
+                type="button"
+                onclick="switchTab('riesgo')"
+              >
+                Informe de riesgo
+              </button>
+              <button
+                class="tab-pill"
+                data-tab="juris"
+                type="button"
+                onclick="switchTab('juris')"
+              >
+                Jurisprudencia aplicada
+              </button>
+              <button
+                class="tab-pill"
+                data-tab="juzgados"
+                type="button"
+                onclick="switchTab('juzgados')"
+              >
+                Mapa de juzgados
+              </button>
+              <button
+                class="tab-pill"
+                data-tab="borrador"
+                type="button"
+                onclick="switchTab('borrador')"
+              >
+                Borrador de contestaci&oacute;n
+              </button>
+            </div>
+
+            <!-- Riesgo -->
+            <div class="results-panel" id="tab-riesgo">
+              <div class="results-placeholder" id="riesgo-placeholder">
+                A&uacute;n no se proces&oacute; ninguna demanda. Eleg&iacute; primero si quer&eacute;s
+                trabajar <strong>sin juzgado</strong> o <strong>con juzgado</strong> definido, carg&aacute; la demanda y
+                luego hac&eacute; clic en <strong>Analizar demanda</strong>.
+              </div>
+              <div id="riesgo-content" style="display:none;">
+                <div id="riesgo-resumen"></div>
+                <div class="risk-grid" style="margin-top:8px;">
+                  <div class="risk-card" id="riesgo-resultados"></div>
+                  <div class="risk-card" id="riesgo-rubros"></div>
+                </div>
+                <div class="risk-card" style="margin-top:8px;" id="riesgo-montos"></div>
+              </div>
+            </div>
+
+            <!-- Jurisprudencia -->
+            <div class="results-panel" id="tab-juris" style="display:none;">
+              <div class="results-placeholder" id="juris-placeholder">
+                El panel de jurisprudencia se completa autom&aacute;ticamente cuando se
+                procesa una demanda. Ver&aacute;s un subconjunto representativo de
+                fallos del mismo juzgado o c&aacute;mara para casos similares (en modo
+                “con juzgado”) o una síntesis m&aacute;s general del fuero (en modo “sin juzgado”).
+              </div>
+              <div id="juris-content" style="display:none;">
+                <div class="risk-card">
+                  <h4>Resumen de l&iacute;nea jurisprudencial</h4>
+                  <div id="juris-summary" style="margin-top:4px;"></div>
+                </div>
+                <div class="juris-list" id="juris-list"></div>
+              </div>
+            </div>
+
+            <!-- Mapa de juzgados -->
+            <div class="results-panel" id="tab-juzgados" style="display:none;">
+              <div class="results-placeholder" id="juzgados-placeholder">
+                Si dej&aacute;s “Ning&uacute;n juzgado espec&iacute;fico (analizar todos)” en el formulario
+                (modo sin juzgado), la demo te mostrar&aacute; un escenario comparado entre
+                juzgados laborales (a modo ilustrativo) y sugerir&aacute; d&oacute;nde tendr&iacute;as mejores chances.
+              </div>
+              <div id="juzgados-content" style="display:none;">
+                <div class="risk-card" id="juzgados-resumen"></div>
+                <div class="risk-card" style="margin-top:8px;" id="juzgados-tabla"></div>
+              </div>
+            </div>
+
+            <!-- Borrador -->
+            <div class="results-panel" id="tab-borrador" style="display:none;">
+              <div class="results-placeholder" id="borrador-placeholder">
+                Una vez analizada la demanda, generaremos un borrador de
+                contestaci&oacute;n (o demanda alternativa) listo para que lo edites,
+                agregues matices y lo lleves a tu estilo profesional.
+              </div>
+              <div id="borrador-content" style="display:none;">
+                <div class="draft-text" id="draft-text"></div>
+                <div class="draft-actions">
+                  <button class="btn-small" type="button" onclick="copyDraft()">
+                    Copiar borrador
+                  </button>
+                  <button class="btn-small" type="button" onclick="downloadDraft()">
+                    Descargar .txt
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Cómo funciona -->
+      <section id="como-funciona" style="margin-top:26px;">
+        <div class="panel">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">Cómo funciona este MVP</div>
+              <div class="panel-subtitle">
+                Versi&oacute;n demo basada en el modelo conceptual que definimos.
+              </div>
+            </div>
+            <div class="pill-soft">Arquitectura: parser + analytics + IA</div>
+          </div>
+          <div style="font-size:12px;color:var(--text-soft);line-height:1.6;display:grid;gap:10px;">
+            <p>
+              En producci&oacute;n, JurisPredictor NQN tendr&iacute;a una base de datos de
+              fallos por fuero, juzgado y tipo de caso. Cada sentencia se parsea
+              para identificar tipo de acci&oacute;n, rubros concedidos, montos y
+              fundamentos centrales.
+            </p>
+            <p>
+              Cuando sub&iacute;s una demanda en modo “con juzgado”, el sistema la lee,
+              detecta el tipo de conflicto y busca casos similares de ese tribunal
+              para calcular tasas hist&oacute;ricas de &eacute;xito y rangos de condena.
+              En modo “sin juzgado”, arma un escenario agregado y un mapa comparado
+              entre juzgados para ayudarte a decidir d&oacute;nde iniciar.
+            </p>
+            <p>
+              Esta demo s&oacute;lo simula ese flujo (sin conectar a una base real), pero
+              respeta el dise&ntilde;o conceptual que armamos: parser de caso → b&uacute;squeda
+              de jurisprudencia → predictor de resultado → generador de borrador
+              de contestaci&oacute;n.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        © <span id="year"></span> JurisPredictor NQN · Demo conceptual de
+        jurimetr&iacute;a + IA.
+      </div>
+      <div class="footer-right">
+        <div class="footer-pill">No brinda asesoramiento legal.</div>
+        <div class="footer-pill">
+          Pensado como herramienta de apoyo para profesionales del derecho.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Librería de gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Estado global de modo
+    let currentMode = null; // 'sin' o 'con'
+    const modeOverlay = document.getElementById("mode-overlay");
+    const modeLabel = document.getElementById("mode-label");
+    const fueroHelper = document.getElementById("fuero-helper");
+    const juzgadoSelect = document.getElementById("juzgado-select");
+
+    function chooseMode(mode) {
+      currentMode = mode;
+      modeOverlay.style.display = "none";
+
+      if (mode === "sin") {
+        modeLabel.textContent =
+          "Modo: Exploración sin juzgado (comparar tribunales)";
+        fueroHelper.textContent =
+          "En modo “sin juzgado” analizamos el fuero en general y bloqueamos la selección de juzgado.";
+        juzgadoSelect.value = "ninguno";
+        juzgadoSelect.disabled = true;
+        juzgadoSelect.options[0].textContent =
+          "Analizar todos los juzgados laborales";
+      } else {
+        modeLabel.textContent =
+          "Modo: Análisis por juzgado específico (profundizar en un tribunal)";
+        fueroHelper.textContent =
+          "En modo “con juzgado” seleccionás el tribunal específico donde está o estará radicado el caso.";
+        juzgadoSelect.disabled = false;
+        juzgadoSelect.options[0].textContent =
+          "Ningún juzgado específico (analizar todos)";
+        if (juzgadoSelect.value === "ninguno") {
+          juzgadoSelect.value = "JL1";
+        }
+      }
+    }
+
+    function openModeOverlay() {
+      modeOverlay.style.display = "flex";
+    }
+
+    // File input → mostrar nombre
+    const fileInput = document.getElementById("file-input");
+    const fileNameLabel = document.getElementById("file-name");
+    const dropzone = document.querySelector(".upload-dropzone");
+
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (file) {
+        fileNameLabel.textContent = file.name;
+      } else {
+        fileNameLabel.textContent = "Ningún archivo seleccionado";
+      }
+    });
+
+    // Tabs
+    function switchTab(name) {
+      const tabIds = ["riesgo", "juris", "juzgados", "borrador"];
+      tabIds.forEach((id) => {
+        const panel = document.getElementById("tab-" + id);
+        const pill = document.querySelector('.tab-pill[data-tab="' + id + '"]');
+        if (id === name) {
+          panel.style.display = "block";
+          pill.classList.add("active");
+        } else {
+          panel.style.display = "none";
+          pill.classList.remove("active");
+        }
+      });
+    }
+
+    // Simulación del análisis para la demo
+    const form = document.getElementById("analysis-form");
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const analyzeBtnText = document.getElementById("analyze-btn-text");
+    const analyzeBtnIcon = document.getElementById("analyze-btn-icon");
+    const statusPill = document.getElementById("status-pill");
+
+    let outcomeChart = null;
+    let rubrosChart = null;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      if (!currentMode) {
+        alert("Elegí primero si querés trabajar sin juzgado o con juzgado definido.");
+        return;
+      }
+
+      const demandaText = document.getElementById("demanda-text").value.trim();
+      const rol = document.querySelector('input[name="rol"]:checked').value;
+      const juzgado = juzgadoSelect.value;
+
+      if (!demandaText && !fileInput.files.length) {
+        alert("Subí un archivo o pegá al menos un texto breve de la demanda.");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtnText.textContent = "Analizando...";
+      analyzeBtnIcon.style.display = "inline-block";
+      statusPill.textContent = "Procesando demanda...";
+
+      setTimeout(() => {
+        fillDemoResults({ rol, juzgado });
+        analyzeBtn.disabled = false;
+        analyzeBtnText.textContent = "Analizar demanda";
+        analyzeBtnIcon.style.display = "none";
+        statusPill.textContent = "Análisis demo generado";
+      }, 1200);
+    });
+
+    function fillDemoResults({ rol, juzgado }) {
+      const esDemandado = rol === "demandado";
+      const sinJuzgado = juzgado === "ninguno" || currentMode === "sin";
+
+      const riesgoPlaceholder = document.getElementById("riesgo-placeholder");
+      const riesgoContent = document.getElementById("riesgo-content");
+      riesgoPlaceholder.style.display = "none";
+      riesgoContent.style.display = "block";
+
+      const resumenEl = document.getElementById("riesgo-resumen");
+
+      let juzgadoTexto;
+      if (sinJuzgado) {
+        juzgadoTexto = "Escenario agregado sin juzgado específico";
+      } else {
+        juzgadoTexto =
+          juzgado === "JL1"
+            ? "Juzgado N° 1 (Neuquén)"
+            : juzgado === "JL2"
+            ? "Juzgado N° 2 (Neuquén)"
+            : "Juzgado N° 3 (Neuquén)";
+      }
+
+      const modoTexto =
+        currentMode === "con"
+          ? "Modo profundo: el informe se concentra en la línea de este juzgado en particular (demo)."
+          : "Modo exploración: el informe se arma a partir de un escenario agregado del fuero (demo).";
+
+      resumenEl.innerHTML = `
+        <div class="risk-card">
+          <h4>Resumen del caso (demo)</h4>
+          <div class="risk-stat-row">
+            <span class="risk-label">Fuero / Juzgado</span>
+            <span class="risk-value">Laboral – ${juzgadoTexto}</span>
+          </div>
+          <div class="risk-stat-row">
+            <span class="risk-label">Tipo de acción</span>
+            <span class="risk-value">Despido indirecto con registración irregular</span>
+          </div>
+          <div class="risk-stat-row">
+            <span class="risk-label">Rol de tu cliente</span>
+            <span class="risk-value">${esDemandado ? "Demandado / Empleador" : "Actor / Trabajador"}</span>
+          </div>
+          <span class="risk-tag">
+            <span>ℹ</span> ${modoTexto}
+          </span>
+        </div>
+      `;
+
+      const riesgoResultados = document.getElementById("riesgo-resultados");
+      const probActor = esDemandado ? 0.78 : 0.82;
+      const probRechazo = esDemandado ? 0.16 : 0.12;
+      const probParcial = 1 - probActor - probRechazo;
+
+      riesgoResultados.innerHTML = `
+        <h4>Escenarios de resultado estimados (demo)</h4>
+        <div class="risk-stat-row">
+          <span class="risk-label">Prob. que el trabajador obtenga alguna suma</span>
+          <span class="risk-value">${Math.round(probActor * 100)}%</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Prob. de rechazo total</span>
+          <span class="risk-value">${Math.round(probRechazo * 100)}%</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Prob. de resultado intermedio</span>
+          <span class="risk-value">${Math.round(probParcial * 100)}%</span>
+        </div>
+        <span class="risk-tag">
+          <span>📊</span> Gráfico de torta para visualizar la distribución de escenarios.
+        </span>
+        <div class="chart-container">
+          <canvas id="outcome-chart"></canvas>
+        </div>
+      `;
+
+      const riesgoRubros = document.getElementById("riesgo-rubros");
+      riesgoRubros.innerHTML = `
+        <h4>Rubros con mayor probabilidad de prosperar (demo)</h4>
+        <div class="risk-stat-row">
+          <span class="risk-label">Indemnización por antigüedad</span>
+          <span class="risk-value">90%</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Multa art. 80 LCT</span>
+          <span class="risk-value">75%</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Multas Ley 25.323</span>
+          <span class="risk-value">62%</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Daño moral</span>
+          <span class="risk-value">30%</span>
+        </div>
+        <span class="risk-tag">
+          <span>📈</span> Gráfico de barras para comparar visualmente los rubros clave.
+        </span>
+        <div class="chart-container">
+          <canvas id="rubros-chart"></canvas>
+        </div>
+      `;
+
+      const riesgoMontos = document.getElementById("riesgo-montos");
+      riesgoMontos.innerHTML = `
+        <h4>Rango de condena típico (demo)</h4>
+        <div class="risk-stat-row">
+          <span class="risk-label">Mínimo razonable</span>
+          <span class="risk-value">$ 3.500.000</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Escenario central (mediana)</span>
+          <span class="risk-value">$ 5.500.000</span>
+        </div>
+        <div class="risk-stat-row">
+          <span class="risk-label">Máximo esperable</span>
+          <span class="risk-value">$ 9.000.000</span>
+        </div>
+        <span class="risk-tag">
+          <span>💰</span> Los montos se normalizarían según fecha y jurisprudencia real.
+        </span>
+      `;
+
+      const outcomeCtx = document.getElementById("outcome-chart").getContext("2d");
+      if (outcomeChart) outcomeChart.destroy();
+      outcomeChart = new Chart(outcomeCtx, {
+        type: "pie",
+        data: {
+          labels: [
+            "Trabajador cobra algo",
+            "Rechazo total",
+            "Resultado intermedio"
+          ],
+          datasets: [
+            {
+              data: [
+                Math.round(probActor * 100),
+                Math.round(probRechazo * 100),
+                Math.round(probParcial * 100)
+              ]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#e5e7eb",
+                font: { size: 11 }
+              }
+            }
+          }
+        }
+      });
+
+      const rubrosCtx = document.getElementById("rubros-chart").getContext("2d");
+      if (rubrosChart) rubrosChart.destroy();
+      rubrosChart = new Chart(rubrosCtx, {
+        type: "bar",
+        data: {
+          labels: [
+            "Antigüedad",
+            "Art. 80 LCT",
+            "Ley 25.323",
+            "Daño moral"
+          ],
+          datasets: [
+            {
+              data: [90, 75, 62, 30]
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          scales: {
+            x: {
+              ticks: { color: "#e5e7eb", font: { size: 10 } },
+              grid: { color: "rgba(55,65,81,0.4)" }
+            },
+            y: {
+              ticks: { color: "#e5e7eb", font: { size: 10 } },
+              grid: { color: "rgba(55,65,81,0.2)" }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+
+      // Jurisprudencia
+      document.getElementById("juris-placeholder").style.display = "none";
+      document.getElementById("juris-content").style.display = "block";
+
+      const jurisSummary = document.getElementById("juris-summary");
+      jurisSummary.innerHTML = sinJuzgado
+        ? `
+        En modo sin juzgado, la demo muestra una síntesis general de cómo suelen resolverse
+        casos de despido indirecto con registración irregular en el fuero laboral de Neuquén,
+        tomando como referencia distintas sentencias relevantes de la provincia.
+        `
+        : `
+        En modo con juzgado específico, la demo se enfoca en la línea del tribunal seleccionado,
+        priorizando cómo viene resolviendo conflictos de despido indirecto con registración irregular
+        y la aplicación de multas e indemnizaciones en los últimos años.
+        `;
+
+      const jurisList = document.getElementById("juris-list");
+      jurisList.innerHTML = `
+        <article class="juris-item">
+          <div class="juris-title">
+            "Pérez c/ Constructora del Valle S.R.L. s/ Despido"
+          </div>
+          <div class="juris-meta">
+            Juzgado Laboral N° 1 – Sentencia del 14/06/2022 · Despido indirecto · Multas art. 80 y Ley 25.323 concedidas.
+          </div>
+          <div class="juris-snippet">
+            Se tuvo especialmente en cuenta la registración deficiente del salario y las tareas, y la intimación previa
+            del trabajador. El juzgado destacó que la negativa injustificada del empleador a regularizar la relación
+            habilita el despido indirecto y la aplicación de las multas resarcitorias.
+          </div>
+        </article>
+        <article class="juris-item">
+          <div class="juris-title">
+            "García c/ Servicios Patagónicos S.A. s/ Despido"
+          </div>
+          <div class="juris-meta">
+            Juzgado Laboral N° 2 – Sentencia del 03/11/2021 · Rechazo de daño moral.
+          </div>
+          <div class="juris-snippet">
+            El juzgado recordó que el daño moral no se presume en los despidos y exige prueba concreta de un menoscabo
+            extrapatrimonial distinto al propio conflicto laboral, lo que no se verificó en el caso.
+          </div>
+        </article>
+        <article class="juris-item">
+          <div class="juris-title">
+            "Rodríguez c/ Sur Logística SRL s/ Despido"
+          </div>
+          <div class="juris-meta">
+            Cámara Laboral – Sala Única, 27/09/2020 · Confirmación de multa art. 80 LCT.
+          </div>
+          <div class="juris-snippet">
+            La Cámara reiteró que la carga de acreditar la entrega en tiempo y forma de los certificados del art. 80 LCT
+            recae en el empleador, y la mera alegación de haberlos confeccionado sin constancia de recepción resulta insuficiente.
+          </div>
+        </article>
+      `;
+
+      // Mapa de juzgados
+      const juzgadosPlaceholder = document.getElementById("juzgados-placeholder");
+      const juzgadosContent = document.getElementById("juzgados-content");
+      const juzgadosResumen = document.getElementById("juzgados-resumen");
+      const juzgadosTabla = document.getElementById("juzgados-tabla");
+
+      if (sinJuzgado) {
+        juzgadosPlaceholder.style.display = "none";
+        juzgadosContent.style.display = "block";
+
+        const juzgadosStats = [
+          { id: "JL1", nombre: "Juzgado Laboral N° 1 – Neuquén", probActor: 0.86, probRechazo: 0.08 },
+          { id: "JL2", nombre: "Juzgado Laboral N° 2 – Neuquén", probActor: 0.79, probRechazo: 0.12 },
+          { id: "JL3", nombre: "Juzgado Laboral N° 3 – Neuquén", probActor: 0.74, probRechazo: 0.16 }
+        ];
+
+        const mejor = juzgadosStats.reduce((a, b) =>
+          a.probActor > b.probActor ? a : b
+        );
+
+        juzgadosResumen.innerHTML = `
+          <h4>Sugerencia de juzgado (demo)</h4>
+          <p style="margin-top:4px;color:var(--text-soft);">
+            A partir de una muestra simulada de casos de despido indirecto con registración irregular
+            en distintos juzgados laborales de Neuquén, este panel sugiere dónde, en promedio, el
+            trabajador suele tener mejores chances de obtener algún tipo de condena a su favor.
+          </p>
+          <div class="risk-stat-row" style="margin-top:4px;">
+            <span class="risk-label">Juzgado recomendado (demo)</span>
+            <span class="risk-value">${mejor.nombre}</span>
+          </div>
+          <span class="risk-tag">
+            <span>🧭</span> En producción, este ranking surgiría de tu propia base de fallos.
+          </span>
+        `;
+
+        const filas = juzgadosStats
+          .map((j) => {
+            const parcial = 1 - j.probActor - j.probRechazo;
+            return `
+              <tr>
+                <td style="padding:4px 6px;border-bottom:1px solid rgba(55,65,81,0.7);">${j.nombre}</td>
+                <td style="padding:4px 6px;border-bottom:1px solid rgba(55,65,81,0.7);text-align:right;">${Math.round(j.probActor * 100)}%</td>
+                <td style="padding:4px 6px;border-bottom:1px solid rgba(55,65,81,0.7);text-align:right;">${Math.round(j.probRechazo * 100)}%</td>
+                <td style="padding:4px 6px;border-bottom:1px solid rgba(55,65,81,0.7);text-align:right;">${Math.round(parcial * 100)}%</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        juzgadosTabla.innerHTML = `
+          <h4>Comparativa simulada por juzgado</h4>
+          <div style="margin-top:4px;overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr>
+                  <th style="text-align:left;padding:4px 6px;border-bottom:1px solid rgba(75,85,99,0.9);color:#e5e7eb;">Juzgado</th>
+                  <th style="text-align:right;padding:4px 6px;border-bottom:1px solid rgba(75,85,99,0.9);color:#e5e7eb;">Trabajador cobra algo</th>
+                  <th style="text-align:right;padding:4px 6px;border-bottom:1px solid rgba(75,85,99,0.9);color:#e5e7eb;">Rechazo total</th>
+                  <th style="text-align:right;padding:4px 6px;border-bottom:1px solid rgba(75,85,99,0.9);color:#e5e7eb;">Resultado intermedio</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filas}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        juzgadosContent.style.display = "none";
+        juzgadosPlaceholder.style.display = "block";
+        const textoJuzgado =
+          juzgado === "JL1"
+            ? "Juzgado N° 1 (Neuquén)"
+            : juzgado === "JL2"
+            ? "Juzgado N° 2 (Neuquén)"
+            : "Juzgado N° 3 (Neuquén)";
+        juzgadosPlaceholder.innerHTML = `
+          Estás analizando un juzgado concreto (${textoJuzgado}). Si querés ver el escenario comparado
+          entre distintos juzgados laborales, cambiá al modo “Sin juzgado definido” y volvé a ejecutar
+          el análisis dejando seleccionada la opción “Analizar todos los juzgados laborales”.
+        `;
+      }
+
+      // Borrador
+      document.getElementById("borrador-placeholder").style.display = "none";
+      document.getElementById("borrador-content").style.display = "block";
+
+      const draftText = document.getElementById("draft-text");
+      draftText.textContent = generateDemoDraft(esDemandado);
+    }
+
+    function generateDemoDraft(esDemandado) {
+      if (esDemandado) {
+        return `Señor Juez:
+
+                            ${" ".repeat(6)}I. PERSONERÍA Y DOMICILIO
+
+                            ${" ".repeat(4)}Que vengo en tiempo y forma a contestar demanda en representación de la parte demandada,
+                            empresa empleadora, conforme mandato que acompaño, constituyendo domicilio procesal en los términos
+                            de ley en el lugar indicado en el encabezado.
+
+                            ${" ".repeat(6)}II. OBJETO
+
+                            ${" ".repeat(4)}Que en legal tiempo y forma vengo a contestar la demanda ordinaria por despido
+                            promovida por la actora, negando en forma expresa y categórica los hechos y el derecho invocados,
+                            así como la procedencia y cuantía de todos los rubros reclamados, con las salvedades que efectuaré
+                            en el apartado respectivo, solicitando desde ya su rechazo con costas.
+
+                            ${" ".repeat(6)}III. CONTESTACIÓN DE LOS HECHOS
+
+                            ${" ".repeat(4)}1. Niego que la actora se encontrara "en negro" o con registración deficiente en los términos
+                            afirmados en el escrito de inicio. La relación laboral se encontró debidamente inscripta desde su inicio,
+                            con categoría, jornada y remuneración acordes a las tareas efectivamente cumplidas.
+
+                            ${" ".repeat(4)}2. Niego que la desvinculación se haya producido por injurias atribuibles a mi mandante. La actora
+                            decidió en forma unilateral colocarse en situación de despido indirecto sin que existiera incumplimiento
+                            grave por parte de la demandada que lo justificara, configurándose un despido injustificado por exclusiva
+                            voluntad de la trabajadora.
+
+                            ${" ".repeat(4)}3. Niego que se adeuden salarios, diferencias salariales, horas extras o suma alguna por los conceptos
+                            reclamados. Oportunamente se acompañará recibo y prueba contable que acredita el cumplimiento regular
+                            de las obligaciones salariales.
+
+                            ${" ".repeat(6)}IV. DERECHO
+
+                            ${" ".repeat(4)}En materia de despido indirecto, la jurisprudencia de los juzgados laborales de Neuquén ha sido
+                            constante en exigir que la injuria invocada revista gravedad suficiente y se encuentre debidamente acreditada,
+                            pues de lo contrario corresponde considerar injustificada la extinción decidida por el trabajador.
+
+                            ${" ".repeat(4)}Del mismo modo, en precedentes como "García c/ Servicios Patagónicos S.A. s/ Despido" (Juzg. Lab. N° 2,
+                            03/11/2021), se ha destacado que el daño moral no se presume en los conflictos laborales, requiriendo
+                            prueba concreta de un menoscabo extrapatrimonial distinto al propio conflicto, extremo que tampoco se
+                            verifica en autos.
+
+                            ${" ".repeat(4)}Por su parte, la Cámara Laboral en "Rodríguez c/ Sur Logística SRL s/ Despido" (27/09/2020) ha recordado
+                            que la multa del art. 80 LCT exige acreditar la falta de entrega de los certificados laborales, carga que
+                            pesa sobre la parte actora. En el caso, la demandada acompañará constancias que acreditan haber puesto a
+                            disposición la documentación pertinente, por lo que el reclamo debe ser rechazado.
+
+                            ${" ".repeat(6)}V. PRUEBA
+
+                            ${" ".repeat(4)}A fin de acreditar los extremos aquí expuestos, ofrezco desde ya la siguiente prueba, cuya producción
+                            solicito:
+
+                            ${" ".repeat(4)}a) Documental: recibos de haberes, constancias de AFIP, legajo de la actora, comunicaciones
+                            telegráficas y demás documentación que oportunamente se acompañará.
+
+                            ${" ".repeat(4)}b) Contable: pericia contable a fin de que el experto verifique la registración de la relación laboral,
+                            los salarios abonados y la inexistencia de diferencias a favor de la trabajadora.
+
+                            ${" ".repeat(4)}c) Testimonial: se ofrecerán oportunamente testigos que darán cuenta del efectivo cumplimiento de las
+                            obligaciones por parte de la empleadora.
+
+                            ${" ".repeat(6)}VI. PETITORIO
+
+                            ${" ".repeat(4)}Por todo lo expuesto, a V.S. solicito:
+
+                            ${" ".repeat(4)}1. Se tenga por contestada la demanda en tiempo y forma.
+
+                            ${" ".repeat(4)}2. Oportunamente, se rechacen íntegramente las pretensiones de la actora, con costas.
+
+                            ${" ".repeat(4)}3. Se tenga presente la prueba ofrecida.
+
+                            ${" ".repeat(4)}SERÁ JUSTICIA.`;
+      } else {
+        return `Señor Juez:
+
+                            ${" ".repeat(6)}I. PERSONERÍA Y DOMICILIO
+
+                            ${" ".repeat(4)}Que en mi carácter de letrado apoderado de la parte actora, conforme mandato que acompaño,
+                            vengo en tiempo y forma a ampliar fundamentos de la demanda por despido indirecto incoada contra
+                            la demandada, constituyendo domicilio procesal en el indicado ut supra.
+
+                            ${" ".repeat(6)}II. OBJETO
+
+                            ${" ".repeat(4)}Que, manteniendo en todos sus términos la demanda ya articulada, paso a reforzar la
+                            plataforma fáctica y jurídica a la luz de la línea jurisprudencial de V.S., solicitando se haga
+                            lugar a todos los rubros peticionados, con más intereses y costas.
+
+                            ${" ".repeat(6)}III. HECHOS RELEVANTES
+
+                            ${" ".repeat(4)}1. La relación laboral se desarrolló durante más de cinco años, en forma personal y continuada,
+                            bajo dependencia de la demandada, quien nunca registró correcta y completamente la real jornada,
+                            categoría y remuneración percibida por la actora.
+
+                            ${" ".repeat(4)}2. Ante tal situación, mi mandante cursó la correspondiente intimación fehaciente para que la
+                            empleadora procediera a regularizar la relación y abonar diferencias adeudadas. La demandada
+                            guardó silencio y no cumplió con lo requerido.
+
+                            ${" ".repeat(4)}3. Frente a ese incumplimiento grave y reiterado, la actora se colocó en situación de despido
+                            indirecto en los términos del art. 242 LCT, extinguiendo el vínculo por exclusiva culpa de la
+                            empleadora.
+
+                            ${" ".repeat(6)}IV. DERECHO
+
+                            ${" ".repeat(4)}La jurisprudencia de los juzgados laborales de Neuquén ha sido clara en cuanto a que la
+                            registración deficiente de la relación, sumada a la falta de respuesta frente a la intimación
+                            fehaciente, configura injuria suficiente para justificar el despido indirecto y habilita la
+                            aplicación de las multas previstas en la LCT y en la Ley 25.323.
+
+                            ${" ".repeat(4)}Así lo ha entendido, entre otros, el Juzgado Laboral N° 1 en "Pérez c/ Constructora del Valle S.R.L.
+                            s/ Despido" (sentencia del 14/06/2022), donde se sostuvo que la negativa injustificada del empleador
+                            a regularizar la relación frente a la intimación del trabajador habilita el despido indirecto y la
+                            procedencia de las multas resarcitorias.
+
+                            ${" ".repeat(4)}Por su parte, la Cámara Laboral en "Rodríguez c/ Sur Logística SRL s/ Despido" (27/09/2020)
+                            reiteró que la falta de entrega en tiempo y forma de los certificados del art. 80 LCT permite la
+                            aplicación de la multa allí prevista, siendo carga de la demandada acreditar lo contrario.
+
+                            ${" ".repeat(6)}V. RUBROS RECLAMADOS
+
+                            ${" ".repeat(4)}En virtud de lo expuesto, se encuentran plenamente justificados los siguientes rubros:
+
+                            ${" ".repeat(4)}a) Indemnización por antigüedad (art. 245 LCT), calculada sobre la mejor remuneración normal y
+                            habitual percibida por la actora.
+
+                            ${" ".repeat(4)}b) Indemnización sustitutiva de preaviso e integración mes de despido.
+
+                            ${" ".repeat(4)}c) Vacaciones proporcionales y SAC sobre todos los conceptos que así lo devengan.
+
+                            ${" ".repeat(4)}d) Multa art. 80 LCT por falta de entrega oportuna de los certificados laborales.
+
+                            ${" ".repeat(4)}e) Multas de la Ley 25.323, atento la conducta reticente de la demandada y la necesidad de
+                            promover la presente acción para obtener el cobro de créditos que debieron satisfacerse en tiempo
+                            útil.
+
+                            ${" ".repeat(6)}VI. PETITORIO
+
+                            ${" ".repeat(4)}Por todo lo expuesto, a V.S. solicito:
+
+                            ${" ".repeat(4)}1. Tenga presente el presente escrito en cuanto amplía los fundamentos de la demanda.
+
+                            ${" ".repeat(4)}2. Oportunamente, haga lugar en todas sus partes a las pretensiones de la actora, condenando a
+                            la demandada al pago de los rubros reclamados, con más intereses y costas.
+
+                            ${" ".repeat(4)}3. Se tenga presente la prueba ofrecida en el escrito de inicio y la que oportunamente se amplíe.
+
+                            ${" ".repeat(4)}SERÁ JUSTICIA.`;
+      }
+    }
+
+    function copyDraft() {
+      const draft = document.getElementById("draft-text").textContent;
+      if (!draft.trim()) return;
+      navigator.clipboard
+        .writeText(draft)
+        .then(() => alert("Borrador copiado al portapapeles."))
+        .catch(() => alert("No se pudo copiar automáticamente. Copiá manualmente."));
+    }
+
+    function downloadDraft() {
+      const draft = document.getElementById("draft-text").textContent;
+      if (!draft.trim()) return;
+      const blob = new Blob([draft], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "borrador_contestacion_demo.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
